@@ -17,7 +17,6 @@ pub mod arithmetic_definitions;
 mod tests;
 
 
-
 // 为什么要实现CurveGroup
 // 佩德森承诺的数学基础建立在群论和离散对数问题之上，我们这里基于椭圆曲线实现
 // Pedersen承诺 生成的commitment 一定在椭圆曲线上
@@ -65,43 +64,6 @@ impl<C: CurveGroup> CommitKey<C> {
         Self { g, h }
     }
 }
-impl<P: CurveGroup> VariableBaseMSM for CommitKey<P> {
-    fn msm(bases: &[Self::MulBase], bigints: &[Self::ScalarField]) -> Result<Self, usize> {
-        P::msm(bases, bigints)
-    }
-}
-
-
-impl<P: CurveGroup> PrimeGroup for CommitKey<P> {
-    type ScalarField = P::ScalarField;
-
-    #[inline]
-    fn generator() -> Self {
-        Self
-    }
-
-    #[inline]
-    fn mul_bigint(&self, other: impl AsRef<[u64]>) -> Self {
-        P::mul_projective(self, other.as_ref())
-    }
-}
-
-
-impl<P: CurveGroup> ScalarMul for CommitKey<P> {
-    type MulBase = CommitKey<P>;
-    const NEGATION_IS_CHEAP: bool = true;
-
-    fn batch_convert_to_mul_base(bases: &[Self]) -> Vec<Self::MulBase> {
-        Self::normalize_batch(bases)
-    }
-}
-
-
-
-
-
-
-
 
 
 impl<C: CurveGroup> HomomorphicCommitmentScheme<C::ScalarField> for PedersenCommitment<C> {
@@ -123,7 +85,7 @@ impl<C: CurveGroup> HomomorphicCommitmentScheme<C::ScalarField> for PedersenComm
         r: C::ScalarField,
     ) -> Result<Self::Commitment, CryptoError> {
         if x.len() > commit_key.g.len() {
-            let name = String::from_utf8_unchecked(b"Pedersen".to_vec());
+            let name = String::from_utf8(b"Pedersen".to_vec()).unwrap();
             return Err(CryptoError::CommitmentLengthError(
                 name,
                 x.len(),
@@ -136,16 +98,18 @@ impl<C: CurveGroup> HomomorphicCommitmentScheme<C::ScalarField> for PedersenComm
             // .map(|x| x.into_repr())
             .collect::<Vec<_>>();
 
-        let bases = [&[commit_key.h], &commit_key.g[..]].concat();
-        if let Ok(result) = VariableBaseMSM::msm(&bases, &scalars){
-            Ok(Commitment(result))
-        }else{
-            let name = String::from_utf8_unchecked(b"Pedersen".to_vec());
-            Err(CryptoError::CommitmentLengthError(
-                name,
-                x.len(),
-                commit_key.g.len(),
-            ))
-        }
+        // let bases = [&[commit_key.h], &commit_key.g[..]].concat();
+        // if let Ok(result) = VariableBaseMSM::msm(&bases, &scalars){
+        //     Ok(Commitment(result))
+        // }else{
+        //
+        // }
+        //todo
+        let name = String::from_utf8(b"Pedersen".to_vec()).unwrap();
+        Err(CryptoError::CommitmentLengthError(
+            name,
+            x.len(),
+            commit_key.g.len(),
+        ))
     }
 }

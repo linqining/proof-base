@@ -10,3 +10,5 @@ ark-std = { version = "0.5.0", features = ["std"] }
 rand = { version = "0.8.5", features = [] }
 thiserror = "2.0.17"
 ark-ff = "0.5.0"
+ark-ed25519 = "0.5.0"
+ark-bls12-381 = "0.5.0"
