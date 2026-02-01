@@ -85,7 +85,7 @@ impl<C: CurveGroup> HomomorphicCommitmentScheme<C::ScalarField> for PedersenComm
         r: C::ScalarField,
     ) -> Result<Self::Commitment, CryptoError> {
         if x.len() > commit_key.g.len() {
-            let name = String::from_utf8(b"Pedersen".to_vec()).unwrap();
+            let name = String::from_utf8(b"Pedersen Length Mismatch".to_vec()).unwrap();
             return Err(CryptoError::CommitmentLengthError(
                 name,
                 x.len(),
@@ -103,7 +103,7 @@ impl<C: CurveGroup> HomomorphicCommitmentScheme<C::ScalarField> for PedersenComm
         match <C as VariableBaseMSM>::msm(&bases, &scalars) {
             Ok(result) => Ok(Commitment(result.into_affine())),
             Err(_) => {
-                let name = String::from_utf8(b"Pedersen".to_vec()).unwrap();
+                let name = String::from_utf8(b"Pedersen MSM err".to_vec()).unwrap();
                 Err(CryptoError::CommitmentLengthError(
                     name,
                     x.len(),
