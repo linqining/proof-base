@@ -2,7 +2,6 @@ use ark_bls12_381::{Fr, G1Affine, G1Projective};
 use ark_ec::VariableBaseMSM;
 use ark_std::UniformRand;
 use std::ops::Mul;
-use ark_ec::short_weierstrass::{Affine, Projective, SWCurveConfig};
 
 // n: 定义标量和点的数量
 pub fn msm(n: u32) {
@@ -27,27 +26,27 @@ pub fn msm(n: u32) {
 }
 
 
-pub fn msm_pack<P: SWCurveConfig>( points: &Vec<Affine<P>>,scalars: &Vec<P::ScalarField> ) -> Projective<P> {
-    VariableBaseMSM::msm(points, scalars)
+pub fn msm_pack( points: &Vec<Affine>,scalars: Vec<Fr> ) -> Vec<G1Affine> {
+    VariableBaseMSM::msm(&points, &scalars)
         .expect("MSM computation failed")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ark_std::Zero;
+    use ark_ec::CurveGroup;
+
     #[test]
     fn test_msm_correctness() {
         let n = 5;
         let mut rng = ark_std::rand::thread_rng();
-
+        
         let scalars: Vec<Fr> = (0..n).map(|_| Fr::rand(&mut rng)).collect();
         let points: Vec<G1Affine> = (0..n).map(|_| G1Affine::rand(&mut rng)).collect();
 
-        // // MSM computation
-        // let msm_result = <G1Projective as VariableBaseMSM>::msm(&points, &scalars)
-        //     .expect("MSM computation failed");
-        let msm_result = msm_pack(&points,&scalars);
+        // MSM computation
+        let msm_result = <G1Projective as VariableBaseMSM>::msm(&points, &scalars)
+            .expect("MSM computation failed");
 
         // Naive computation for verification
         let mut naive_result = G1Projective::zero();

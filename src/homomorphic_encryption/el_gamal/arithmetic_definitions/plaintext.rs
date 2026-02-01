@@ -1,6 +1,6 @@
 use super::super::Plaintext;
 
-use ark_ec::{CurveGroup, AffineRepr};
+use ark_ec::{CurveGroup};
 use ark_ff::Zero;
 use ark_std::{rand::Rng, UniformRand};
 use std::ops::Mul;

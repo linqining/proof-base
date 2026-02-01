@@ -34,8 +34,8 @@ pub enum CryptoError {
     IoError(String),
 }
 
-impl From<std::io::Error> for CryptoError {
-    fn from(err: std::io::Error) -> Self {
-        Self::IoError(err.to_string())
-    }
-}
+// impl From<std::io::Error> for CryptoError {
+//     fn from(err: std::io::Error) -> Self {
+//         Self::IoError(err.to_string())
+//     }
+// }
