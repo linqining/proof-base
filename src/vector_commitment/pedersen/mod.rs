@@ -4,7 +4,7 @@ use ark_std::Zero;
 
 
 
-use ark_ec::{CurveGroup, AffineRepr, VariableBaseMSM, ScalarMul, PrimeGroup};
+use ark_ec::{CurveGroup, AffineRepr, VariableBaseMSM};
 // use ark_ff::{PrimeField};
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 use ark_std::{
@@ -98,18 +98,18 @@ impl<C: CurveGroup> HomomorphicCommitmentScheme<C::ScalarField> for PedersenComm
             // .map(|x| x.into_repr())
             .collect::<Vec<_>>();
 
-        // let bases = [&[commit_key.h], &commit_key.g[..]].concat();
-        // if let Ok(result) = VariableBaseMSM::msm(&bases, &scalars){
-        //     Ok(Commitment(result))
-        // }else{
-        //
-        // }
-        //todo
-        let name = String::from_utf8(b"Pedersen".to_vec()).unwrap();
-        Err(CryptoError::CommitmentLengthError(
-            name,
-            x.len(),
-            commit_key.g.len(),
-        ))
+        let bases = [&[commit_key.h], &commit_key.g[0..x.len()]].concat();
+
+        match <C as VariableBaseMSM>::msm(&bases, &scalars) {
+            Ok(result) => Ok(Commitment(result.into_affine())),
+            Err(_) => {
+                let name = String::from_utf8(b"Pedersen".to_vec()).unwrap();
+                Err(CryptoError::CommitmentLengthError(
+                    name,
+                    x.len(),
+                    commit_key.g.len(),
+                ))
+            }
+        }
     }
 }

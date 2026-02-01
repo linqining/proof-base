@@ -1,7 +1,7 @@
 use ark_bls12_381::FrConfig;
 use ark_ec::{ VariableBaseMSM};
 use ark_ff::{Fp, MontBackend};
-use ark_std::{UniformRand, Zero};
+use ark_std::{UniformRand};
 
 // 假设选用 BLS12-381 曲线和相关的群类型
 // 请根据你的项目配置替换为实际使用的曲线和群类型，例如 `ark_bls12_381::G1Projective`

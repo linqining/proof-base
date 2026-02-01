@@ -1,11 +1,16 @@
 #[cfg(test)]
 mod test {
-    use crate::utils::rand::sample_vector;
+    // use crate::utils::rand::sample_vector;
     use crate::vector_commitment::{pedersen, HomomorphicCommitmentScheme};
-    use ark_ff::Zero;
+    use ark_ff::{Zero, Field};
     use ark_std::{rand::thread_rng, UniformRand};
     use ark_ed25519;
     use std::ops::Mul;
+    use rand::Rng;
+
+    fn sample_vector<R: Rng, F: Field>(rng: &mut R, n: usize) -> Vec<F> {
+        (0..n).map(|_| F::rand(rng)).collect()
+    }
 
     // Define type aliases for succinctness
     type Curve = ark_ed25519::EdwardsProjective;
