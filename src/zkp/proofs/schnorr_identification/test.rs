@@ -3,18 +3,19 @@ mod test {
 
     use crate::error::CryptoError;
     use crate::zkp::{proofs::schnorr_identification, ArgumentOfKnowledge};
-    use ark_ec::{AffineCurve, ProjectiveCurve};
+    use ark_ec::{CurveGroup};
     use ark_marlin::rng::FiatShamirRng;
     use ark_std::rand::thread_rng;
     use ark_std::UniformRand;
     use blake2::Blake2s;
     use rand::{prelude::ThreadRng, Rng};
-    use starknet_curve;
+    use ark_bls12_381;
+    use std::ops::Mul;
 
-    type Curve = starknet_curve::Projective;
-    type Point = starknet_curve::Affine;
+    type Curve = ark_bls12_381::G1Projective;
+    type Point = ark_bls12_381::G1Affine;
     type Schnorr<'a> = schnorr_identification::SchnorrIdentification<Curve>;
-    type Scalar = starknet_curve::Fr;
+    type Scalar = ark_bls12_381::Fr;
     type Parameters = schnorr_identification::Parameters<Curve>;
     type FS = FiatShamirRng<Blake2s>;
 

@@ -13,6 +13,7 @@ use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 use crate::to_bytes;
 use std::iter::Sum;
 use std::ops::Mul;
+use byteorder::{WriteBytesExt,BigEndian};
 
 #[derive(CanonicalDeserialize, CanonicalSerialize,Debug)]
 pub struct Proof<Scalar, Enc, Comm>
@@ -64,7 +65,11 @@ where
             ]?,
         );
 
-        fs_rng.absorb(&to_bytes![m as u32, n as u32, num_of_diagonals as u32]?);
+        let mut bytes = Vec::<u8>::new();
+        bytes.write_u32::<BigEndian>(m as u32).unwrap();
+        bytes.write_u32::<BigEndian>(n as u32).unwrap();
+        bytes.write_u32::<BigEndian>(num_of_diagonals as u32).unwrap();
+        fs_rng.absorb(&bytes);
 
         fs_rng.absorb(&to_bytes![
             self.a_0_commit,

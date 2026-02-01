@@ -5,16 +5,16 @@ mod test {
     use crate::zkp::proofs::chaum_pedersen_dl_equality;
     use crate::zkp::proofs::chaum_pedersen_dl_equality::DLEquality;
     use crate::zkp::ArgumentOfKnowledge;
-    use ark_ec::{AffineCurve, ProjectiveCurve};
+    use ark_ec::{CurveGroup};
     use ark_marlin::rng::FiatShamirRng;
     use ark_std::{rand::thread_rng, UniformRand};
     use blake2::Blake2s;
     use rand::{prelude::ThreadRng, Rng};
-    use starknet_curve;
+    use std::ops::Mul;
 
-    type AffinePoint = starknet_curve::Affine;
-    type Curve = starknet_curve::Projective;
-    type Scalar = starknet_curve::Fr;
+    type AffinePoint = ark_bls12_381::G1Affine;
+    type Curve = ark_bls12_381::G1Projective;
+    type Scalar = ark_bls12_381::Fr;
     type Parameters<'a> = chaum_pedersen_dl_equality::Parameters<'a, Curve>;
     type FS = FiatShamirRng<Blake2s>;
 
@@ -41,13 +41,13 @@ mod test {
         let point_b = h.mul(secret).into_affine();
 
         let crs = Parameters::new(&g, &h);
-        let statement = chaum_pedersen_dl_equality::Statement::<starknet_curve::Projective>::new(
+        let statement = chaum_pedersen_dl_equality::Statement::<ark_bls12_381::G1Projective>::new(
             &point_a, &point_b,
         );
         let witness = &secret;
 
         let mut fs_rng = FS::from_seed(b"Initialised with some input");
-        let proof = DLEquality::<starknet_curve::Projective>::prove(
+        let proof = DLEquality::<ark_bls12_381::G1Projective>::prove(
             &mut rng,
             &crs,
             &statement,
@@ -58,7 +58,7 @@ mod test {
 
         let mut fs_rng = FS::from_seed(b"Initialised with some input");
         assert_eq!(
-            DLEquality::<starknet_curve::Projective>::verify(&crs, &statement, &proof, &mut fs_rng),
+            DLEquality::<ark_bls12_381::G1Projective>::verify(&crs, &statement, &proof, &mut fs_rng),
             Ok(())
         );
 
@@ -75,14 +75,14 @@ mod test {
         let another_scalar = Scalar::rand(&mut rng);
 
         let crs = Parameters::new(&g, &h);
-        let statement = chaum_pedersen_dl_equality::Statement::<starknet_curve::Projective>::new(
+        let statement = chaum_pedersen_dl_equality::Statement::<ark_bls12_381::G1Projective>::new(
             &point_a, &point_b,
         );
 
         let wrong_witness = &another_scalar;
 
         let mut fs_rng = FS::from_seed(b"Initialised with some input");
-        let invalid_proof = DLEquality::<starknet_curve::Projective>::prove(
+        let invalid_proof = DLEquality::<ark_bls12_381::G1Projective>::prove(
             &mut rng,
             &crs,
             &statement,
@@ -93,7 +93,7 @@ mod test {
 
         let mut fs_rng = FS::from_seed(b"Initialised with some input");
         assert_eq!(
-            DLEquality::<starknet_curve::Projective>::verify(
+            DLEquality::<ark_bls12_381::G1Projective>::verify(
                 &crs,
                 &statement,
                 &invalid_proof,

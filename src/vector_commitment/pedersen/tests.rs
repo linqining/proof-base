@@ -6,6 +6,11 @@ mod test {
     use ark_std::{rand::thread_rng, UniformRand};
     use std::ops::Mul;
 
+    // Define type aliases for succinctness
+    type Curve = ark_bls12_381::G1Projective;
+    type Scalar = ark_bls12_381::Fr;
+    type Pedersen = pedersen::PedersenCommitment<Curve>;
+
     #[test]
     fn additive_homomorphism() {
         let rng = &mut thread_rng();

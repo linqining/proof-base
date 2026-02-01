@@ -9,12 +9,12 @@ mod test {
     use ark_marlin::rng::FiatShamirRng;
     use ark_std::{rand::thread_rng, UniformRand};
     use blake2::Blake2s;
-    use starknet_curve;
     use std::iter::Iterator;
+    use ark_bls12_381;
 
     // Choose ellitptic curve setting
-    type Curve = starknet_curve::Projective;
-    type Scalar = starknet_curve::Fr;
+    type Curve = ark_bls12_381::G1Projective;
+    type Scalar = ark_bls12_381::Fr;
 
     // Type aliases for concrete instances using the chosen EC.
     type Comm = pedersen::PedersenCommitment<Curve>;

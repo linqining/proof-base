@@ -16,4 +16,5 @@ digest = { version = "0.9" }
 ark-marlin = "0.3.0"
 merlin = "3.0.0"
 byteorder = "1.4.3"
+blake2 = { version = "0.9", default-features = false }
 

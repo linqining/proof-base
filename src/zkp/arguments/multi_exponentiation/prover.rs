@@ -13,6 +13,7 @@ use ark_marlin::rng::FiatShamirRng;
 use ark_std::rand::Rng;
 use digest::Digest;
 use std::marker::PhantomData;
+use byteorder::{BigEndian, WriteBytesExt};
 use crate::to_bytes;
 
 
@@ -70,7 +71,12 @@ where
         let n = self.witness.matrix_a[0].len();
         let num_of_diagonals = 2 * m - 1;
 
-        fs_rng.absorb(&to_bytes![m as u32, n as u32, num_of_diagonals as u32]?);
+        // fs_rng.absorb(&to_bytes![m as u32, n as u32, num_of_diagonals as u32]?);
+        let mut bytes = Vec::<u8>::new();
+        bytes.write_u32::<BigEndian>(m as u32).unwrap();
+        bytes.write_u32::<BigEndian>(n as u32).unwrap();
+        bytes.write_u32::<BigEndian>(num_of_diagonals as u32).unwrap();
+        fs_rng.absorb(&bytes);
 
         let a_0: Vec<Scalar> = sample_vector(rng, n);
         let r_0 = Scalar::rand(rng);
