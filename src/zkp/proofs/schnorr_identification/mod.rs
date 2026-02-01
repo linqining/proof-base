@@ -4,7 +4,7 @@ mod test;
 
 use crate::error::CryptoError;
 use crate::zkp::ArgumentOfKnowledge;
-use ark_ec::CurveGroup;
+use ark_ec::{CurveGroup, PrimeGroup};
 use ark_marlin::rng::FiatShamirRng;
 use ark_std::marker::PhantomData;
 use ark_std::rand::Rng;
@@ -18,7 +18,7 @@ pub type Parameters<C> = <C as CurveGroup>::Affine;
 
 pub type Statement<C> = <C as CurveGroup>::Affine;
 
-pub type Witness<C> = <C as CurveGroup>::ScalarField;
+pub type Witness<C> = <C as PrimeGroup>::ScalarField;
 
 impl<C: CurveGroup> ArgumentOfKnowledge for SchnorrIdentification<C> {
     type CommonReferenceString = Parameters<C>;

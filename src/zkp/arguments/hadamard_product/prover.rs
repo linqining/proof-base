@@ -1,4 +1,5 @@
 use super::{proof::Proof, Parameters, Statement, Witness};
+use ark_serialize::CanonicalSerialize;
 
 use crate::error::CryptoError;
 use crate::utils::rand::sample_vector;
@@ -46,7 +47,7 @@ where
         rng: &mut R,
         fs_rng: &mut FiatShamirRng<D>,
     ) -> Result<Proof<Scalar, Comm>, CryptoError> {
-        fs_rng.absorb(&to_bytes![b"hadamard_product_argument"]?);
+        fs_rng.absorb(b"hadamard_product_argument");
 
         // Compute intermediate products (b values). Final b should be the one from the witness
         let mut acc = vec![Scalar::one(); self.parameters.n];

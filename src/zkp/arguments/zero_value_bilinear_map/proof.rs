@@ -9,6 +9,7 @@ use ark_ff::{ Field};
 use ark_marlin::rng::FiatShamirRng;
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 use digest::Digest;
+use crate::to_bytes;
 
 #[derive(CanonicalDeserialize, CanonicalSerialize,Debug)]
 pub struct Proof<Scalar, Comm>

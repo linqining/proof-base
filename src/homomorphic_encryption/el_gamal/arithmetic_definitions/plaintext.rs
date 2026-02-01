@@ -1,6 +1,6 @@
 use super::super::Plaintext;
 
-use ark_ec::{CurveGroup};
+use ark_ec::{AffineRepr, CurveGroup};
 use ark_ff::Zero;
 use ark_std::{rand::Rng, UniformRand};
 use std::ops::Mul;
@@ -28,7 +28,7 @@ impl<C: CurveGroup> UniformRand for Plaintext<C> {
 
 impl<C: CurveGroup> Zero for Plaintext<C> {
     fn zero() -> Self {
-        Self(C::Affine::zero())
+        Self(<C::Affine as AffineRepr>::zero())
     }
 
     fn is_zero(&self) -> bool {

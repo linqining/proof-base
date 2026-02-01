@@ -1,5 +1,6 @@
 use super::proof::Proof;
 use super::{Parameters, Statement, Witness};
+use ark_serialize::CanonicalSerialize;
 
 use crate::error::CryptoError;
 use crate::homomorphic_encryption::HomomorphicEncryptionScheme;
@@ -54,16 +55,15 @@ where
         rng: &mut R,
         fs_rng: &mut FiatShamirRng<D>,
     ) -> Result<Proof<Scalar, Enc, Comm>, CryptoError> {
+        fs_rng.absorb(b"multi-exponentiation");
         fs_rng.absorb(
             &to_bytes![
-                b"multi-exponentiation",
                 self.parameters.public_key,
                 self.parameters.commit_key,
                 self.statement.commitments_to_exponents,
                 &self.statement.product,
                 self.statement.shuffled_ciphers
-            ]
-            .unwrap(),
+            ]?,
         );
 
         let m = self.witness.matrix_a.len();

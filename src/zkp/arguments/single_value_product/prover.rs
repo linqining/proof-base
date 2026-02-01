@@ -10,6 +10,8 @@ use ark_marlin::rng::FiatShamirRng;
 use ark_std::rand::Rng;
 use digest::Digest;
 use std::iter;
+use crate::to_bytes;
+use ark_serialize::CanonicalSerialize;
 
 pub struct Prover<'a, Scalar, Comm>
 where
