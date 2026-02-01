@@ -1,9 +1,10 @@
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 pub mod pedersen;
 use ark_ff::{Field, Zero};
-use std::{ ops};
 use rand::Rng;
 use crate::error::CryptoError;
+use std::ops;
+use std::iter::Sum;
 
 
 
@@ -24,8 +25,8 @@ pub trait HomomorphicCommitmentScheme<Scalar: Field> {
     + ops::Mul<Scalar, Output = Self::Commitment>
     + CanonicalSerialize
     + CanonicalDeserialize
-    + Zero;
-    // + Sum;
+    + Zero
+    + Sum;
 
     /// Generate a commit key using the provided length
     fn setup<R: Rng>(public_randomess: &mut R, len: usize) -> Self::CommitKey;

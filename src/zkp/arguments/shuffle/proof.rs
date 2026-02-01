@@ -12,6 +12,7 @@ use ark_marlin::rng::FiatShamirRng;
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 use digest::Digest;
 use crate::to_bytes;
+use byteorder::{WriteBytesExt,BigEndian};
 
 #[derive(CanonicalDeserialize, CanonicalSerialize)]
 pub struct Proof<Scalar, Enc, Comm>
@@ -40,7 +41,7 @@ where
     ) -> Result<(), CryptoError> {
         statement.is_valid()?;
 
-        fs_rng.absorb(&to_bytes![b"shuffle_argument"]?);
+        fs_rng.absorb(b"shuffle_argument");
 
         // Public data
         fs_rng.absorb(&to_bytes![
@@ -52,12 +53,14 @@ where
         fs_rng.absorb(
             &to_bytes![
                 statement.input_ciphers,
-                statement.shuffled_ciphers,
-                statement.m as u32,
-                statement.n as u32
-            ]
-            .unwrap(),
+                statement.shuffled_ciphers
+            ]?,
         );
+
+        let mut bytes = Vec::<u8>::new();
+        bytes.write_u32::<BigEndian>(statement.m as u32).unwrap();
+        bytes.write_u32::<BigEndian>(statement.n as u32).unwrap();
+        fs_rng.absorb(&bytes);
 
         // round 1
         fs_rng.absorb(&to_bytes![self.a_commits]?);

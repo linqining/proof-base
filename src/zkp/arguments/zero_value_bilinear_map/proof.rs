@@ -10,6 +10,8 @@ use ark_marlin::rng::FiatShamirRng;
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 use digest::Digest;
 use crate::to_bytes;
+use std::iter::Sum;
+use std::ops::Mul;
 
 #[derive(CanonicalDeserialize, CanonicalSerialize,Debug)]
 pub struct Proof<Scalar, Comm>
@@ -34,6 +36,8 @@ impl<Scalar, Comm> Proof<Scalar, Comm>
 where
     Scalar: Field,
     Comm: HomomorphicCommitmentScheme<Scalar>,
+    // Ensure commitments can be summed and scaled for dot_product
+    Comm::Commitment: Copy + Sum<Comm::Commitment> + Mul<Scalar, Output = Comm::Commitment>,
 {
     pub fn verify<D: Digest>(
         &self,
@@ -71,8 +75,7 @@ where
                 statement.commitment_to_a,
                 statement.commitment_to_b,
                 self.vector_of_committed_diagonals
-            ]
-            .unwrap(),
+            ]?,
         );
 
         let x = Scalar::rand(fs_rng);

@@ -11,6 +11,8 @@ use digest::Digest;
 use ark_ff::{Field, Zero};
 use ark_serialize::{CanonicalDeserialize, CanonicalSerialize};
 use crate::to_bytes;
+use std::iter::Sum;
+use std::ops::Mul;
 
 #[derive(CanonicalDeserialize, CanonicalSerialize,Debug)]
 pub struct Proof<Scalar, Enc, Comm>
@@ -37,6 +39,9 @@ where
     Scalar: Field,
     Enc: HomomorphicEncryptionScheme<Scalar>,
     Comm: HomomorphicCommitmentScheme<Scalar>,
+    // dot_product bounds
+    Comm::Commitment: Copy + Sum<Comm::Commitment> + Mul<Scalar, Output = Comm::Commitment>,
+    Enc::Ciphertext: Copy + Sum<Enc::Ciphertext> + Mul<Scalar, Output = Enc::Ciphertext>,
 {
     pub fn verify<D: Digest>(
         &self,
@@ -56,8 +61,7 @@ where
                 statement.commitments_to_exponents,
                 &statement.product,
                 statement.shuffled_ciphers
-            ]
-            .unwrap(),
+            ]?,
         );
 
         fs_rng.absorb(&to_bytes![m as u32, n as u32, num_of_diagonals as u32]?);

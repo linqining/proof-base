@@ -15,6 +15,7 @@ use digest::Digest;
 use rand::Rng;
 use crate::to_bytes;
 use ark_serialize::CanonicalSerialize;
+use byteorder::{BigEndian, WriteBytesExt};
 
 pub struct Prover<'a, Scalar, Enc, Comm>
 where
@@ -79,12 +80,14 @@ where
         fs_rng.absorb(
             &to_bytes![
                 self.statement.input_ciphers,
-                self.statement.shuffled_ciphers,
-                self.statement.m as u32,
-                self.statement.n as u32
-            ]
-            .unwrap(),
+                self.statement.shuffled_ciphers
+            ]?,
         );
+
+        let mut bytes = Vec::<u8>::new();
+        bytes.write_u32::<BigEndian>(self.statement.m as u32).unwrap();
+        bytes.write_u32::<BigEndian>(self.statement.n as u32).unwrap();
+        fs_rng.absorb(&bytes);
 
         // round 1
         fs_rng.absorb(&to_bytes![a_commits]?);

@@ -67,8 +67,7 @@ where
                 &extended_b,
                 self.parameters.m + 1,
                 Scalar::zero(),
-            )
-            .unwrap();
+            )?;
 
         let mut t: Vec<Scalar> = sample_vector(rng, 2 * self.parameters.m + 1);
         t[self.parameters.m + 1] = Scalar::zero();
@@ -88,7 +87,7 @@ where
                 self.parameters.m as u32,
                 self.parameters.n as u32
             ]
-            .unwrap(),
+            ?,
         );
 
         // Random values
@@ -101,7 +100,7 @@ where
                 self.statement.commitment_to_b,
                 vector_of_committed_diagonals
             ]
-            .unwrap(),
+            ?,
         );
 
         let x = Scalar::rand(fs_rng);
