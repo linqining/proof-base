@@ -58,6 +58,7 @@ mod test {
 
         // Construct witness
         let a_chunks = reshape(&exponents, m, n).unwrap();
+        println!("a_chunks len: {:?}", a_chunks);
 
         let r: Vec<Scalar> = sample_vector(rng, m);
 

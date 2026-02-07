@@ -53,10 +53,9 @@ where
         let m = statement.shuffled_ciphers.len();
         let n = statement.shuffled_ciphers[0].len();
         let num_of_diagonals = 2 * m - 1;
-
+        fs_rng.absorb(b"multi-exponentiation");
         fs_rng.absorb(
             &to_bytes![
-                b"multi-exponentiation",
                 proof_parameters.public_key,
                 proof_parameters.commit_key,
                 statement.commitments_to_exponents,
